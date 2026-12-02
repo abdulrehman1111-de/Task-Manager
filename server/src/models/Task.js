@@ -16,6 +16,10 @@ const taskSchema = mongoose.Schema(
       ref: "User",
     },
     status: String,
+    parentTask: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Task"
+    }
   },
   {
     timestamps: true,
