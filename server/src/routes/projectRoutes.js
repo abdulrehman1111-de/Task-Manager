@@ -3,7 +3,7 @@ import { Router } from "express";
 import { authenticateUser } from "../middleware/authMiddleware.js";
 import { authorizeRoles } from "../middleware/authorizationMiddleware.js";
 import { viewTasksController, createTaskController, updateTaskController, deleteTaskController } from "../controllers/taskController.js";
-import { createSubTaskController } from "../controllers/subTaskController.js";
+import { createSubTaskController, viewSubTaskController, updateSubTaskController, deleteSubTaskController } from "../controllers/subTaskController.js";
 
 const projectRouter = Router()
 projectRouter.get("/", authenticateUser, authorizeRoles(["Admin"]), viewProjects)
@@ -17,5 +17,8 @@ projectRouter.post("/:projectId/tasks", authenticateUser, authorizeRoles(["Admin
 projectRouter.patch("/tasks/:id", authenticateUser, authorizeRoles(["Admin", "User"]), updateTaskController)
 projectRouter.delete("/tasks/:id", authenticateUser, authorizeRoles(["Admin", "User"]), deleteTaskController)
 
+projectRouter.get("/tasks/:taskId/subtasks", authenticateUser, authorizeRoles(["Admin", "User"]), viewSubTaskController)
 projectRouter.post("/tasks/:taskId/subtasks", authenticateUser, authorizeRoles(["Admin", "User"]), createSubTaskController)
+projectRouter.patch("/tasks/subtasks/:id", authenticateUser, authorizeRoles(["Admin", "User"]), updateSubTaskController)
+projectRouter.delete("/tasks/subtasks/:id", authenticateUser, authorizeRoles(["Admin", "User"]), deleteSubTaskController)
 export default projectRouter

@@ -92,6 +92,15 @@ export async function createTaskController(req, res) {
       return;
     }
 
+    if (status === null || (status !== undefined && status !== "Pending" && status !== "In Progress")) {
+      console.error("Invalid status defined!");
+      res.status(400).json({
+        message: "Invalid status defined!",
+        status: "failure",
+      });
+      return;
+    }
+
     if (!mongoose.Types.ObjectId.isValid(projectId)) {
       console.error("Invalid project id!");
       res.status(400).json({
@@ -174,7 +183,7 @@ export async function createTaskController(req, res) {
       description: description,
       project: projectId,
       assignedUser: assignedUser,
-      status: status,
+      status: status ?? "Pending",
     });
 
     console.log("Task created successfully!");
@@ -308,6 +317,15 @@ export async function updateTaskController(req, res) {
       updates.assignedUser = assignedUser;
     }
 
+    if (status === null || (status !== undefined && status !== "Pending" && status !== "In Progress")) {
+      console.error("Invalid status defined!");
+      res.status(400).json({
+        message: "Invalid status defined!",
+        status: "failure",
+      });
+      return;
+    }
+
     if (status !== undefined) {
       updates.status = status;
     }
@@ -382,6 +400,7 @@ export async function deleteTaskController(req, res) {
       }
     }
 
+    await taskModel.deleteMany({ parentTask: taskId });
     const deletedTask = await taskModel.findByIdAndDelete(taskId);
     if (!deletedTask) {
       console.error("Task not deleted!");
