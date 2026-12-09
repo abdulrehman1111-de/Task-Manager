@@ -1,0 +1,131 @@
+import mongoose from "mongoose";
+import taskModel from "../models/Task.js";
+import projectModel from "../models/Project.js";
+import commentModel from "../models/Comment.js";
+
+export async function createCommentController(req, res) {
+  try {
+    const taskId = req.params.taskId;
+    if (!mongoose.Types.ObjectId.isValid(taskId)) {
+      console.log("Invalid task id!");
+      res.status(400).json({
+        message: "Invalid task id!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const existingTask = await taskModel.findById(taskId);
+    if (!existingTask) {
+      console.log("Task does not exist!");
+      res.status(404).json({
+        message: "Task not found!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const existingProject = await projectModel.findById(existingTask.project);
+    if (!existingProject) {
+      console.log("Associated project does not exist!");
+      res.status(404).json({
+        message: "Associated project not found!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const userId = req.user.userId;
+    const userRole = req.user.userRole;
+    const assignedUsers = existingProject.assignedUsers;
+
+    if (userRole === "User") {
+      const isAssigned = assignedUsers.map(String).includes(userId);
+      if (!isAssigned) {
+        console.error("Project is not assigned to the user!");
+        res.status(403).json({
+          message: "Project is not assigned to the user!",
+          status: "failure",
+        });
+        return;
+      }
+    }
+
+    const content = req.body.content;
+    if (
+      content === undefined ||
+      typeof content !== "string" ||
+      content.trim().length === 0
+    ) {
+      console.error("Comment content is required!");
+      res.status(400).json({
+        message: "Comment content is required!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const { parentComment } = req.body;
+    let existingParentComment = null;
+    if (parentComment !== undefined) {
+      if (!mongoose.Types.ObjectId.isValid(parentComment)) {
+        console.error("Invalid parent comment id!");
+        res.status(400).json({
+          message: "Invalid parent comment id!",
+          status: "failure",
+        });
+        return;
+      }
+
+      existingParentComment = await commentModel.findById(parentComment);
+
+      if (!existingParentComment) {
+        console.error("Parent comment not found!");
+        res.status(404).json({
+          message: "Parent comment not found!",
+          status: "failure",
+        });
+        return;
+      }
+
+      if (String(existingParentComment.task) !== String(taskId)) {
+        console.error("Parent comment belongs to a different task!");
+        res.status(400).json({
+          message: "Parent comment belongs to a different task!",
+          status: "failure",
+        });
+        return;
+      }
+
+      if (existingParentComment.parentComment) {
+        console.error("Nested replies are not allowed!");
+        res.status(400).json({
+          message: "Nested replies are not allowed!",
+          status: "failure",
+        });
+        return;
+      }
+    }
+
+    const createdComment = await commentModel.create({
+      content: content,
+      task: taskId,
+      author: userId,
+      parentComment: existingParentComment?._id || undefined,
+    });
+
+    console.log("Comment created successfully!");
+    res.status(201).json({
+      message: "Comment created successfully!",
+      status: "success",
+      data: createdComment,
+    });
+    return;
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Internal server error!",
+      status: "failure",
+    });
+  }
+}

@@ -4,6 +4,7 @@ import { authenticateUser } from "../middleware/authMiddleware.js";
 import { authorizeRoles } from "../middleware/authorizationMiddleware.js";
 import { viewTasksController, createTaskController, updateTaskController, deleteTaskController } from "../controllers/taskController.js";
 import { createSubTaskController, viewSubTaskController, updateSubTaskController, deleteSubTaskController } from "../controllers/subTaskController.js";
+import { createCommentController } from "../controllers/commentController.js";
 
 const projectRouter = Router()
 projectRouter.get("/", authenticateUser, authorizeRoles(["Admin"]), viewProjects)
@@ -21,4 +22,8 @@ projectRouter.get("/tasks/:taskId/subtasks", authenticateUser, authorizeRoles(["
 projectRouter.post("/tasks/:taskId/subtasks", authenticateUser, authorizeRoles(["Admin", "User"]), createSubTaskController)
 projectRouter.patch("/tasks/subtasks/:id", authenticateUser, authorizeRoles(["Admin", "User"]), updateSubTaskController)
 projectRouter.delete("/tasks/subtasks/:id", authenticateUser, authorizeRoles(["Admin", "User"]), deleteSubTaskController)
+
+projectRouter.post("/tasks/:taskId/comments", authenticateUser, authorizeRoles(["Admin", "User"]), createCommentController)
+
 export default projectRouter
+
