@@ -129,3 +129,147 @@ export async function createCommentController(req, res) {
     });
   }
 }
+
+export async function viewCommentsController(req, res) {
+  try {
+    const taskId = req.params.taskId;
+    if (!mongoose.Types.ObjectId.isValid(taskId)) {
+      console.log("Invalid task id!");
+      res.status(400).json({
+        message: "Invalid task id!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const existingTask = await taskModel.findById(taskId);
+    if (!existingTask) {
+      console.log("Task does not exist!");
+      res.status(404).json({
+        message: "Task not found!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const existingProject = await projectModel.findById(existingTask.project);
+    if (!existingProject) {
+      console.log("Associated project does not exist!");
+      res.status(404).json({
+        message: "Associated project not found!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const userId = req.user.userId;
+    const userRole = req.user.userRole;
+    const assignedUsers = existingProject.assignedUsers;
+
+    if (userRole === "User") {
+      const isAssigned = assignedUsers.map(String).includes(userId);
+      if (!isAssigned) {
+        console.error("Project is not assigned to the user!");
+        res.status(403).json({
+          message: "Project is not assigned to the user!",
+          status: "failure",
+        });
+        return;
+      }
+    }
+
+    const comments = await commentModel.find({task: taskId}).sort({createdAt: 1})
+
+    console.log("All comments fetched successfully!")
+    res.status(200).json({
+      message: "All comments fetched successfully!",
+      status: "success",
+      data: comments
+    })
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Internal server error!",
+      status: "failure",
+    });
+  }
+}
+
+export async function updateCommentController(req, res){
+  try{
+    const commentId = req.params.id
+    if (!mongoose.Types.ObjectId.isValid(commentId)) {
+      console.log("Invalid comment id!");
+      res.status(400).json({
+        message: "Invalid comment id!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const existingComment = await taskModel.findById(commentId);
+    if (!existingComment) {
+      console.log("Comment does not exist!");
+      res.status(404).json({
+        message: "Comment not found!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const existingTask = await taskModel.findById(existingComment.task);
+    if (!existingTask) {
+      console.log("Associated task does not exist!");
+      res.status(404).json({
+        message: "Associated task not found!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const existingProject = await projectModel.findById(existingTask.project);
+    if (!existingProject) {
+      console.log("Associated project does not exist!");
+      res.status(404).json({
+        message: "Associated project not found!",
+        status: "failure",
+      });
+      return;
+    }
+
+    const userId = req.user.userId;
+    const userRole = req.user.userRole;
+    const assignedUsers = existingProject.assignedUsers;
+
+    if (userRole === "User") {
+      const isAssigned = assignedUsers.map(String).includes(userId);
+      if (!isAssigned) {
+        console.error("Project is not assigned to the user!");
+        res.status(403).json({
+          message: "Project is not assigned to the user!",
+          status: "failure",
+        });
+        return;
+      }
+
+      if(String(existingComment.author) !== String(userId)){
+        console.error("Only author of the comment can edit!")
+        res.status(403).json({
+          message: "Only author of the comment can edit!",
+          status: "failure"
+        })
+        return
+      }
+    }
+
+
+  }
+  catch(error){
+    console.error(error);
+    res.status(500).json({
+      message: "Internal server error!",
+      status: "failure",
+    });
+  }
+}
