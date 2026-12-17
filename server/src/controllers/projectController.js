@@ -1,6 +1,8 @@
 import projectModel from "../models/Project.js";
 import mongoose from "mongoose";
 import userModel from "../models/User.js";
+import taskModel from "../models/Task.js";
+import commentModel from "../models/Comment.js";
 
 export async function viewProjects(req, res) {
   try {
@@ -224,7 +226,6 @@ export async function deleteProjectController(req, res) {
     const { id } = req.params;
 
     if (!id || id.length === 0) {
-      console.log("Required credentials not provided!");
       res.status(400).json({
         message: "Required credentials not provided!",
         status: "failure",
@@ -233,7 +234,6 @@ export async function deleteProjectController(req, res) {
     }
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      console.log("Invalid project id!");
       res.status(400).json({
         message: "Invalid project id!",
         status: "failure",
@@ -241,9 +241,9 @@ export async function deleteProjectController(req, res) {
       return;
     }
 
-    const existingProject = await projectModel.findOne({ _id: id });
+    const existingProject = await projectModel.findById(id);
+
     if (!existingProject) {
-      console.log("Project doesnot exist!");
       res.status(404).json({
         message: "Project not found!",
         status: "failure",
@@ -251,22 +251,24 @@ export async function deleteProjectController(req, res) {
       return;
     }
 
-    const deletedProject = await projectModel.findByIdAndDelete(id);
-    if (!deletedProject) {
-      console.error("Project not deleted!");
-      res.status(500).json({
-        message: "Project not deleted!",
-        status: "failure",
-      });
-      return;
-    }
-    console.log("Project deleted successfully!");
+    const projectTasks = await taskModel.find({ project: id }).select("_id");
+
+    const taskIds = projectTasks.map((task) => task._id);
+
+    await commentModel.deleteMany({
+      task: { $in: taskIds },
+    });
+
+    await taskModel.deleteMany({ project: id });
+    await projectModel.findByIdAndDelete(id);
+
     res.status(200).json({
-      message: "Project deleted successfully",
+      message: "Project and all associated records deleted successfully!",
       status: "success",
     });
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
       message: "Internal server error!",
       status: "failure",
@@ -276,27 +278,20 @@ export async function deleteProjectController(req, res) {
 
 export async function viewAssignedProjects(req, res) {
   try {
-    const id = req.user.userId;
+    const userId = req.user.userId;
 
-    if (!id || id.length === 0) {
-      console.log("Required credentials not provided!");
-      res.status(400).json({
-        message: "Required credentials not provided!",
-        status: "failure",
-      });
-      return;
-    }
-
-    const userProjects = await projectModel.find({assignedUsers: id});
-
-    res.status(200).json({
-      message: "User Assigned projects fetched!",
-      status: "success",
-      data: userProjects,
+    const assignedProjects = await projectModel.find({
+      assignedUsers: userId,
     });
 
+    res.status(200).json({
+      message: "All assigned projects fetched successfully!",
+      status: "success",
+      data: assignedProjects,
+    });
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
       message: "Internal server error!",
       status: "failure",
