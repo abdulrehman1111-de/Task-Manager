@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Task Manager Speedy T</title>
+  <rect width="64" height="64" rx="15" fill="#202027" />
+  <g fill="none" stroke="#7b68ee" stroke-linecap="round" stroke-width="4.5">
+    <path d="M8 28h15" />
+    <path d="M12 39h11" />
+  </g>
+  <path d="M27 12h31l-4.2 10H42.5L36 53H24.5L31 22H20.5L27 12Z" fill="#ececf1" />
+</svg>

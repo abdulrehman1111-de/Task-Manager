@@ -1,41 +1,56 @@
 ﻿import { useState } from "react";
 import { Select } from "antd";
+
 import PageHeader from "../../components/layout/PageHeader.jsx";
 import TaskStatusTag from "../admin/tasks/TaskStatusTag.jsx";
 import TaskCard from "./TaskCard.jsx";
+
 import { useSetStatus } from "../../features/workspace/useWorkspace.js";
 import { useMyTasks } from "../../features/workspace/useMyTasks.js";
-import { TASK_STATUSES, toOptions, withAll } from "../../utils/options.js";
+
+import {
+  TASK_STATUSES,
+  toOptions,
+  withAll,
+} from "../../utils/options.js";
 
 function KanbanBoard() {
   const myTasks = useMyTasks();
   const setStatus = useSetStatus();
+
   const [project, setProject] = useState("all");
 
-  const projects = [
-    ...new Map(
-      myTasks.map((task) => [
-        task.projectId,
-        {
-          id: task.projectId,
-          name: task.project.name,
-        },
-      ]),
-    ).values(),
-  ];
+  // Get unique projects from the user's tasks.
+  const projects = [];
+  const seenProjectIds = new Set();
 
-  const visible = myTasks.filter(
+  for (const task of myTasks) {
+    if (!seenProjectIds.has(task.projectId)) {
+      seenProjectIds.add(task.projectId);
+
+      projects.push({
+        id: task.projectId,
+        name: task.project.name,
+      });
+    }
+  }
+
+  // Show all tasks or only tasks from the selected project.
+  const visibleTasks = myTasks.filter(
     (task) => project === "all" || task.projectId === project,
   );
 
-  const handleDrop = (event, status) => {
+  // Handle a task dropped into another status column.
+  function handleDrop(event, newStatus) {
     event.preventDefault();
-    const id = event.dataTransfer.getData("text/plain");
-    setStatus(
-      myTasks.find((task) => task.id === id),
-      status,
-    );
-  };
+
+    const taskId = event.dataTransfer.getData("text/plain");
+    const selectedTask = myTasks.find((task) => task.id === taskId);
+
+    if (selectedTask) {
+      setStatus(selectedTask, newStatus);
+    }
+  }
 
   return (
     <>
@@ -45,6 +60,7 @@ function KanbanBoard() {
         breadcrumbs={["Workspace", "Board"]}
       />
 
+      {/* Project filter */}
       <div className="mb-4">
         <Select
           variant="filled"
@@ -56,9 +72,12 @@ function KanbanBoard() {
         />
       </div>
 
+      {/* Kanban columns */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {TASK_STATUSES.map((status) => {
-          const column = visible.filter((task) => task.status === status);
+          const columnTasks = visibleTasks.filter(
+            (task) => task.status === status,
+          );
 
           return (
             <section
@@ -68,12 +87,17 @@ function KanbanBoard() {
               onDrop={(event) => handleDrop(event, status)}
               className="min-h-40 space-y-3 rounded-lg border border-line bg-sidebar p-3"
             >
+              {/* Column heading */}
               <header className="flex items-center justify-between">
                 <TaskStatusTag status={status} />
-                <span className="text-xs text-ink-3">{column.length}</span>
+
+                <span className="text-xs text-ink-3">
+                  {columnTasks.length}
+                </span>
               </header>
 
-              {column.map((task) => (
+              {/* Tasks in this column */}
+              {columnTasks.map((task) => (
                 <TaskCard
                   key={task.id}
                   task={task}
@@ -82,7 +106,8 @@ function KanbanBoard() {
                 />
               ))}
 
-              {!column.length && (
+              {/* Empty column message */}
+              {!columnTasks.length && (
                 <p className="m-0 py-6 text-center text-xs text-ink-3">
                   No tasks here
                 </p>

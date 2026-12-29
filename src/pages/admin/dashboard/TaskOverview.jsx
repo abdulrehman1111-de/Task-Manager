@@ -5,14 +5,26 @@ import { palette } from "../../../styles/theme.js";
 const RADIUS = 52;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
+// Calculate the position and size of each chart segment.
 function getChartArcs(segments, total) {
-  return segments.reduce((arcs, segment) => {
-    const previousArc = arcs[arcs.length - 1];
-    const start = previousArc ? previousArc.start + previousArc.length : 0;
-    const length = total ? (segment.count / total) * CIRCUMFERENCE : 0;
+  const arcs = [];
+  let start = 0;
 
-    return [...arcs, { ...segment, start, length }];
-  }, []);
+  for (const segment of segments) {
+    const length = total
+      ? (segment.count / total) * CIRCUMFERENCE
+      : 0;
+
+    arcs.push({
+      ...segment,
+      start,
+      length,
+    });
+
+    start += length;
+  }
+
+  return arcs;
 }
 
 function TaskOverview({ total, segments }) {
@@ -25,6 +37,7 @@ function TaskOverview({ total, segments }) {
       className="h-full"
     >
       <div className="flex flex-col items-center gap-5 sm:flex-row xl:flex-col">
+        {/* Circular task chart */}
         <div className="relative size-36 shrink-0">
           <svg
             viewBox="0 0 140 140"
@@ -53,14 +66,19 @@ function TaskOverview({ total, segments }) {
             </g>
           </svg>
 
+          {/* Total task count */}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-2xl font-semibold leading-none text-ink">
               {total.toLocaleString("en-US")}
             </span>
-            <span className="mt-1 text-[11px] text-ink-3">Total tasks</span>
+
+            <span className="mt-1 text-[11px] text-ink-3">
+              Total tasks
+            </span>
           </div>
         </div>
 
+        {/* Task status details */}
         <ul className="m-0 w-full list-none space-y-4 p-0">
           {segments.map((segment) => (
             <li key={segment.key}>
@@ -70,8 +88,10 @@ function TaskOverview({ total, segments }) {
                     className="size-2 rounded-full"
                     style={{ background: palette[segment.tone] }}
                   />
+
                   {segment.label}
                 </span>
+
                 <span className="text-ink-2">
                   {segment.count.toLocaleString("en-US")}{" "}
                   <span className="ml-1 font-medium text-ink">
@@ -79,6 +99,7 @@ function TaskOverview({ total, segments }) {
                   </span>
                 </span>
               </div>
+
               <ProgressBar
                 value={segment.percent}
                 tone={segment.tone}

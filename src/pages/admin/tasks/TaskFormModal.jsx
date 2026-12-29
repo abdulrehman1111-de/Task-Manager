@@ -1,19 +1,39 @@
 import { Form, Input, Select } from "antd";
+
 import FormModal from "../../../components/common/FormModal.jsx";
 import { useWorkspace } from "../../../features/workspace/useWorkspace.js";
-import { taskStatusOptions, toOptions } from "../../../utils/options.js";
+import {
+  taskStatusOptions,
+  toOptions,
+} from "../../../utils/options.js";
 
 function TaskFormModal({ mode = "add", open, task, onClose, onSubmit }) {
   const { projects, tasks } = useWorkspace();
+
   const [form] = Form.useForm();
+
   const isEdit = mode === "edit";
-  const projectId = Form.useWatch("project", form);
+  const selectedProjectId = Form.useWatch("project", form);
 
-  const team = projects.find((project) => project.id === projectId)?.team ?? [];
-  const parentOptions = tasks
-    .filter((item) => !item.parentTask && item.projectId === projectId)
-    .map((item) => ({ value: item.id, label: item.title }));
+  // Get team members from the selected project.
+  const selectedProject = projects.find(
+    (project) => project.id === selectedProjectId,
+  );
 
+  const teamMembers = selectedProject?.team ?? [];
+
+  // Only top-level tasks from the selected project can be parent tasks.
+  const parentTaskOptions = tasks
+    .filter(
+      (item) =>
+        !item.parentTask && item.projectId === selectedProjectId,
+    )
+    .map((item) => ({
+      value: item.id,
+      label: item.title,
+    }));
+
+  // Fill the form with existing values when editing.
   const initialValues =
     isEdit && task
       ? {
@@ -24,14 +44,19 @@ function TaskFormModal({ mode = "add", open, task, onClose, onSubmit }) {
           status: task.status,
           parentTask: task.parentTask ?? undefined,
         }
-      : { status: "Pending" };
+      : {
+          status: "Pending",
+        };
 
-  // Changing the project clears selections that belong to the previous project.
-  const onValuesChange = (changed) => {
-    if ("project" in changed) {
-      form.setFieldsValue({ assignedUser: undefined, parentTask: undefined });
+  // Clear old selections when the project changes.
+  function handleValuesChange(changedValues) {
+    if ("project" in changedValues) {
+      form.setFieldsValue({
+        assignedUser: undefined,
+        parentTask: undefined,
+      });
     }
-  };
+  }
 
   return (
     <FormModal
@@ -41,18 +66,26 @@ function TaskFormModal({ mode = "add", open, task, onClose, onSubmit }) {
       intro="Create a task in a project, assign it to a member and choose its status."
       okText={isEdit ? "Save Changes" : "Create Task"}
       initialValues={initialValues}
-      onValuesChange={onValuesChange}
+      onValuesChange={handleValuesChange}
       onClose={onClose}
       onSubmit={onSubmit}
     >
+      {/* Task title */}
       <Form.Item
         label="Title"
         name="title"
-        rules={[{ required: true, whitespace: true, message: "Enter a title" }]}
+        rules={[
+          {
+            required: true,
+            whitespace: true,
+            message: "Enter a title",
+          },
+        ]}
       >
         <Input maxLength={200} placeholder="e.g. Create login page" />
       </Form.Item>
 
+      {/* Task description */}
       <Form.Item label="Description" name="description">
         <Input.TextArea
           rows={3}
@@ -61,11 +94,17 @@ function TaskFormModal({ mode = "add", open, task, onClose, onSubmit }) {
         />
       </Form.Item>
 
+      {/* Project and assigned user */}
       <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
         <Form.Item
           label="Project"
           name="project"
-          rules={[{ required: true, message: "Select a project" }]}
+          rules={[
+            {
+              required: true,
+              message: "Select a project",
+            },
+          ]}
         >
           <Select
             showSearch
@@ -80,7 +119,7 @@ function TaskFormModal({ mode = "add", open, task, onClose, onSubmit }) {
           label="Assigned user"
           name="assignedUser"
           extra={
-            projectId && !team.length
+            selectedProjectId && !teamMembers.length
               ? "This project has no members yet."
               : undefined
           }
@@ -90,15 +129,17 @@ function TaskFormModal({ mode = "add", open, task, onClose, onSubmit }) {
             showSearch
             optionFilterProp="label"
             placeholder="Unassigned"
-            options={toOptions(team)}
+            options={toOptions(teamMembers)}
           />
         </Form.Item>
       </div>
 
+      {/* Task status */}
       <Form.Item label="Status" name="status">
         <Select options={taskStatusOptions} />
       </Form.Item>
 
+      {/* Parent task is available only when creating a task. */}
       {!isEdit && (
         <Form.Item
           label="Parent task"
@@ -111,7 +152,7 @@ function TaskFormModal({ mode = "add", open, task, onClose, onSubmit }) {
             showSearch
             optionFilterProp="label"
             placeholder="No parent task"
-            options={parentOptions}
+            options={parentTaskOptions}
           />
         </Form.Item>
       )}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import { Button } from "antd";
 import {
   SafetyOutlined,
@@ -7,20 +8,23 @@ import {
   UserAddOutlined,
   UserOutlined,
 } from "@ant-design/icons";
+
 import PageHeader from "../../components/layout/PageHeader.jsx";
 import SectionCard from "../../components/common/SectionCard.jsx";
 import StatCard from "../../components/common/StatCard.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
+
 import UsersToolbar from "./users/UsersToolbar.jsx";
 import UsersTable from "./users/UsersTable.jsx";
 import UsersPagination from "./users/UsersPagination.jsx";
 import UserFormModal from "./users/UserFormModal.jsx";
 import DeleteUserModal from "./users/DeleteUserModal.jsx";
-import { useSelector } from "react-redux";
+
 import {
   useAction,
   useWorkspace,
 } from "../../features/workspace/useWorkspace.js";
+
 import {
   createUser,
   deleteUser,
@@ -31,57 +35,125 @@ function Users() {
   const { users } = useWorkspace();
   const myId = useSelector((state) => state.auth.user._id);
   const action = useAction();
+
+  // Search and filter state.
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("all");
+
+  // Pagination state.
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
-  const [modal, setModal] = useState(null); // 'add' | 'edit' | 'delete' | null
+
+  // Modal state.
+  const [modal, setModal] = useState(null);
   const [activeUser, setActiveUser] = useState(null);
 
+  // Search users by name or email.
   const searchText = query.trim().toLowerCase();
-  const filtered = users.filter((user) => {
-    if (role !== "all" && user.role !== role) return false;
+
+  const filteredUsers = users.filter((user) => {
+    if (role !== "all" && user.role !== role) {
+      return false;
+    }
 
     const userText = `${user.name} ${user.email}`.toLowerCase();
-    return !searchText || userText.includes(searchText);
+
+    return userText.includes(searchText);
   });
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  // Calculate the current page.
+  const pageCount = Math.max(
+    1,
+    Math.ceil(filteredUsers.length / pageSize),
+  );
+
   const currentPage = Math.min(page, pageCount);
-  const visible = filtered.slice(
+
+  const visibleUsers = filteredUsers.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
 
-  const withReset = (setter) => (value) => {
-    setter(value);
+  // Update search and role filters.
+  function handleSearchChange(value) {
+    setQuery(value);
     setPage(1);
-  };
-  const openFor = (type) => (user) => {
+  }
+
+  function handleRoleChange(value) {
+    setRole(value);
+    setPage(1);
+  }
+
+  // Update the page size.
+  function handlePageSizeChange(value) {
+    setPageSize(value);
+    setPage(1);
+  }
+
+  // Open the Add User modal.
+  function openAddModal() {
+    setActiveUser(null);
+    setModal("add");
+  }
+
+  // Open the Edit User modal.
+  function openEditModal(user) {
     setActiveUser(user);
-    setModal(type);
-  };
-  const closeModal = () => setModal(null);
+    setModal("edit");
+  }
 
-  const save = async ({ name, email, password }) => {
-    const ok =
-      modal === "edit"
-        ? await action(
-            () => updateUser(activeUser.id, { name, email }),
-            "User updated",
-          )
-        : await action(
-            () => createUser({ name, email, password }),
-            "User created",
-          );
-    if (ok) closeModal();
-  };
-  const remove = async () => {
-    const ok = await action(() => deleteUser(activeUser.id), "User deleted");
-    if (ok) closeModal();
-  };
+  // Open the Delete User modal.
+  function openDeleteModal(user) {
+    setActiveUser(user);
+    setModal("delete");
+  }
 
-  const admins = users.filter((u) => u.role === "Admin").length;
+  // Close the current modal.
+  function closeModal() {
+    setModal(null);
+  }
+
+  // Create a user or update an existing user.
+  async function saveUser({ name, email, password }) {
+    let success;
+
+    if (modal === "edit") {
+      success = await action(
+        () => updateUser(activeUser.id, { name, email }),
+        "User updated",
+      );
+    } else {
+      success = await action(
+        () => createUser({ name, email, password }),
+        "User created",
+      );
+    }
+
+    if (success) {
+      closeModal();
+    }
+  }
+
+  // Delete the selected user.
+  async function removeUser() {
+    const success = await action(
+      () => deleteUser(activeUser.id),
+      "User deleted",
+    );
+
+    if (success) {
+      closeModal();
+    }
+  }
+
+  // Calculate user statistics.
+  const adminCount = users.filter(
+    (user) => user.role === "Admin",
+  ).length;
+
+  const memberCount = users.length - adminCount;
+
   const stats = [
     {
       label: "Total users",
@@ -91,13 +163,13 @@ function Users() {
     },
     {
       label: "Administrators",
-      value: admins,
+      value: adminCount,
       icon: SafetyOutlined,
       tone: "info",
     },
     {
       label: "Members",
-      value: users.length - admins,
+      value: memberCount,
       icon: UserOutlined,
       tone: "success",
     },
@@ -113,41 +185,44 @@ function Users() {
           <Button
             type="primary"
             icon={<UserAddOutlined />}
-            onClick={() => setModal("add")}
+            onClick={openAddModal}
           >
             Add User
           </Button>
         }
       />
 
+      {/* User statistics */}
       <div className="grid grid-cols-1 gap-3 min-[460px]:grid-cols-3 md:gap-4">
         {stats.map((stat) => (
           <StatCard key={stat.label} {...stat} />
         ))}
       </div>
 
+      {/* User list and filters */}
       <SectionCard className="mt-4" bodyClassName="p-0">
         <UsersToolbar
           query={query}
-          onQuery={withReset(setQuery)}
+          onQuery={handleSearchChange}
           role={role}
-          onRole={withReset(setRole)}
+          onRole={handleRoleChange}
         />
 
-        {visible.length > 0 ? (
+        {visibleUsers.length > 0 ? (
           <>
             <UsersTable
-              users={visible}
+              users={visibleUsers}
               myId={myId}
-              onEdit={openFor("edit")}
-              onDelete={openFor("delete")}
+              onEdit={openEditModal}
+              onDelete={openDeleteModal}
             />
+
             <UsersPagination
               page={currentPage}
               pageSize={pageSize}
-              total={filtered.length}
+              total={filteredUsers.length}
               onPage={setPage}
-              onPageSize={withReset(setPageSize)}
+              onPageSize={handlePageSizeChange}
             />
           </>
         ) : (
@@ -159,24 +234,29 @@ function Users() {
         )}
       </SectionCard>
 
+      {/* Create user */}
       <UserFormModal
         mode="add"
         open={modal === "add"}
         onClose={closeModal}
-        onSubmit={save}
+        onSubmit={saveUser}
       />
+
+      {/* Edit user */}
       <UserFormModal
         mode="edit"
         open={modal === "edit"}
         user={activeUser}
         onClose={closeModal}
-        onSubmit={save}
+        onSubmit={saveUser}
       />
+
+      {/* Delete user */}
       <DeleteUserModal
         open={modal === "delete"}
         user={activeUser}
         onClose={closeModal}
-        onConfirm={remove}
+        onConfirm={removeUser}
       />
     </>
   );
