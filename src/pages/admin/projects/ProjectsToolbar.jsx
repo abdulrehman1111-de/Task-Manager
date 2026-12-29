@@ -1,5 +1,5 @@
-﻿import { Input } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
+﻿import { Input } from "antd";
+import { SearchOutlined } from "@ant-design/icons";
 
 function ProjectsToolbar({ query, onQuery }) {
   return (
@@ -16,7 +16,7 @@ function ProjectsToolbar({ query, onQuery }) {
         />
       </div>
     </div>
-  )
+  );
 }
 
-export default ProjectsToolbar
+export default ProjectsToolbar;

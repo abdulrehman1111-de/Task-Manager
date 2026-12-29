@@ -1,26 +1,26 @@
-﻿import { useState } from 'react'
-import { Input } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
-import PageHeader from '../../components/layout/PageHeader.jsx'
-import EmptyState from '../../components/common/EmptyState.jsx'
-import ProjectCard from './ProjectCard.jsx'
-import { useWorkspace } from '../../features/workspace/useWorkspace.js'
+﻿import { useState } from "react";
+import { Input } from "antd";
+import { SearchOutlined } from "@ant-design/icons";
+import PageHeader from "../../components/layout/PageHeader.jsx";
+import EmptyState from "../../components/common/EmptyState.jsx";
+import ProjectCard from "./ProjectCard.jsx";
+import { useWorkspace } from "../../features/workspace/useWorkspace.js";
 
 function MyProjects() {
-  const { projects } = useWorkspace()
-  const [query, setQuery] = useState('')
+  const { projects } = useWorkspace();
+  const [query, setQuery] = useState("");
 
-  const text = query.trim().toLowerCase()
-  const visible = projects.filter(
-    (project) => `${project.name} ${project.description}`.toLowerCase().includes(text),
-  )
+  const text = query.trim().toLowerCase();
+  const visible = projects.filter((project) =>
+    `${project.name} ${project.description}`.toLowerCase().includes(text),
+  );
 
   return (
     <>
       <PageHeader
         title="My Projects"
         description="Projects you are part of."
-        breadcrumbs={['Workspace', 'My Projects']}
+        breadcrumbs={["Workspace", "My Projects"]}
       />
 
       <div className="mb-4">
@@ -43,12 +43,16 @@ function MyProjects() {
         </div>
       ) : (
         <EmptyState
-          title={projects.length ? 'No projects found' : 'No projects yet'}
-          description={projects.length ? 'Try a different search.' : 'An admin has not added you to a project.'}
+          title={projects.length ? "No projects found" : "No projects yet"}
+          description={
+            projects.length
+              ? "Try a different search."
+              : "An admin has not added you to a project."
+          }
         />
       )}
     </>
-  )
+  );
 }
 
-export default MyProjects
+export default MyProjects;

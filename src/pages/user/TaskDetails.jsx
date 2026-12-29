@@ -1,21 +1,24 @@
-﻿import { Link, useParams } from 'react-router-dom'
-import { useSelector } from 'react-redux'
-import { Select } from 'antd'
-import PageHeader from '../../components/layout/PageHeader.jsx'
-import SectionCard from '../../components/common/SectionCard.jsx'
-import EmptyState from '../../components/common/EmptyState.jsx'
-import TaskStatusTag from '../admin/tasks/TaskStatusTag.jsx'
-import Subtasks from './Subtasks.jsx'
-import Comments from './Comments.jsx'
-import { useSetStatus, useWorkspace } from '../../features/workspace/useWorkspace.js'
-import { taskStatusOptions } from '../../utils/options.js'
+﻿import { Link, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { Select } from "antd";
+import PageHeader from "../../components/layout/PageHeader.jsx";
+import SectionCard from "../../components/common/SectionCard.jsx";
+import EmptyState from "../../components/common/EmptyState.jsx";
+import TaskStatusTag from "../admin/tasks/TaskStatusTag.jsx";
+import Subtasks from "./Subtasks.jsx";
+import Comments from "./Comments.jsx";
+import {
+  useSetStatus,
+  useWorkspace,
+} from "../../features/workspace/useWorkspace.js";
+import { taskStatusOptions } from "../../utils/options.js";
 
 function TaskDetails() {
-  const { taskId } = useParams()
-  const myId = useSelector((state) => state.auth.user._id)
-  const { tasks } = useWorkspace()
-  const setStatus = useSetStatus()
-  const task = tasks.find((item) => item.id === taskId)
+  const { taskId } = useParams();
+  const myId = useSelector((state) => state.auth.user._id);
+  const { tasks } = useWorkspace();
+  const setStatus = useSetStatus();
+  const task = tasks.find((item) => item.id === taskId);
 
   if (!task) {
     return (
@@ -24,22 +27,27 @@ function TaskDetails() {
         description="It may be deleted or outside your projects."
         action={<Link to="/user/tasks">Back to My Tasks</Link>}
       />
-    )
+    );
   }
 
-  const { project } = task
+  const { project } = task;
   const parent = task.parentTask
     ? tasks.find((item) => item.id === task.parentTask)
-    : null
+    : null;
 
-  const canChangeStatus = Boolean(task.parentTask) || task.assignedUser?.id === myId
+  const canChangeStatus =
+    Boolean(task.parentTask) || task.assignedUser?.id === myId;
 
   return (
     <>
       <PageHeader
         title={task.title}
-        breadcrumbs={['Workspace', 'My Tasks', 'Task']}
-        actions={<Link to="/user/tasks" className="text-accent">Back to My Tasks</Link>}
+        breadcrumbs={["Workspace", "My Tasks", "Task"]}
+        actions={
+          <Link to="/user/tasks" className="text-accent">
+            Back to My Tasks
+          </Link>
+        }
       />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -47,15 +55,20 @@ function TaskDetails() {
           <SectionCard title="Description">
             {parent && (
               <p className="m-0 mb-2 text-xs text-ink-3">
-                Subtask of <Link to={`/user/tasks/${parent.id}`} className="text-accent">{parent.title}</Link>
+                Subtask of{" "}
+                <Link to={`/user/tasks/${parent.id}`} className="text-accent">
+                  {parent.title}
+                </Link>
               </p>
             )}
             <p className="m-0 text-[13px] break-words whitespace-pre-wrap text-ink-2">
-              {task.description || 'No description.'}
+              {task.description || "No description."}
             </p>
           </SectionCard>
 
-          {!task.parentTask && <Subtasks key={`subtasks-${task.id}`} parent={task} />}
+          {!task.parentTask && (
+            <Subtasks key={`subtasks-${task.id}`} parent={task} />
+          )}
           <Comments key={`comments-${task.id}`} taskId={task.id} />
         </div>
 
@@ -83,22 +96,24 @@ function TaskDetails() {
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-xs text-ink-3">Assignee</dt>
                 <dd className="m-0 text-[13px] text-ink">
-                  {task.assignedUser?.name ?? 'Unassigned'}
+                  {task.assignedUser?.name ?? "Unassigned"}
                 </dd>
               </div>
             </dl>
           </SectionCard>
 
           <SectionCard title="Project">
-            <div className="text-[13px] font-medium text-ink">{project.name}</div>
+            <div className="text-[13px] font-medium text-ink">
+              {project.name}
+            </div>
             <p className="m-0 mt-1 text-xs text-ink-2">
-              {project.description || 'No description.'}
+              {project.description || "No description."}
             </p>
           </SectionCard>
         </div>
       </div>
     </>
-  )
+  );
 }
 
-export default TaskDetails
+export default TaskDetails;

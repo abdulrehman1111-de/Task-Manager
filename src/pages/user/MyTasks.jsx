@@ -1,44 +1,46 @@
-﻿import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Input, Select } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
-import PageHeader from '../../components/layout/PageHeader.jsx'
-import SectionCard from '../../components/common/SectionCard.jsx'
-import TaskList from './TaskList.jsx'
-import { useWorkspace } from '../../features/workspace/useWorkspace.js'
-import { useMyTasks } from '../../features/workspace/useMyTasks.js'
-import { taskStatusOptions, toOptions, withAll } from '../../utils/options.js'
+﻿import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Input, Select } from "antd";
+import { SearchOutlined } from "@ant-design/icons";
+import PageHeader from "../../components/layout/PageHeader.jsx";
+import SectionCard from "../../components/common/SectionCard.jsx";
+import TaskList from "./TaskList.jsx";
+import { useWorkspace } from "../../features/workspace/useWorkspace.js";
+import { useMyTasks } from "../../features/workspace/useMyTasks.js";
+import { taskStatusOptions, toOptions, withAll } from "../../utils/options.js";
 
 function MyTasks() {
-  const { projects } = useWorkspace()
-  const myTasks = useMyTasks()
-  const [params, setParams] = useSearchParams()
-  const [status, setStatus] = useState('all')
+  const { projects } = useWorkspace();
+  const myTasks = useMyTasks();
+  const [params, setParams] = useSearchParams();
+  const [status, setStatus] = useState("all");
 
-  const query = params.get('q') ?? ''
-  const project = params.get('project') ?? 'all'
+  const query = params.get("q") ?? "";
+  const project = params.get("project") ?? "all";
 
   const setParam = (key, value) => {
-    const next = new URLSearchParams(params)
-    if (value && value !== 'all') next.set(key, value)
-    else next.delete(key)
-    setParams(next, { replace: true })
-  }
+    const next = new URLSearchParams(params);
+    if (value && value !== "all") next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  };
 
-  const text = query.trim().toLowerCase()
+  const text = query.trim().toLowerCase();
   const visible = myTasks.filter(
     (task) =>
-      (status === 'all' || task.status === status) &&
-      (project === 'all' || task.projectId === project) &&
-      `${task.title} ${task.description} ${task.project.name}`.toLowerCase().includes(text),
-  )
+      (status === "all" || task.status === status) &&
+      (project === "all" || task.projectId === project) &&
+      `${task.title} ${task.description} ${task.project.name}`
+        .toLowerCase()
+        .includes(text),
+  );
 
   return (
     <>
       <PageHeader
         title="My Tasks"
         description="Tasks assigned to you."
-        breadcrumbs={['Workspace', 'My Tasks']}
+        breadcrumbs={["Workspace", "My Tasks"]}
       />
 
       <SectionCard bodyClassName="p-0">
@@ -47,7 +49,7 @@ function MyTasks() {
             variant="filled"
             allowClear
             value={query}
-            onChange={(event) => setParam('q', event.target.value)}
+            onChange={(event) => setParam("q", event.target.value)}
             prefix={<SearchOutlined className="text-ink-3" />}
             placeholder="Search tasks..."
             aria-label="Search tasks"
@@ -57,15 +59,15 @@ function MyTasks() {
             variant="filled"
             value={status}
             onChange={setStatus}
-            options={withAll('All Statuses', taskStatusOptions)}
+            options={withAll("All Statuses", taskStatusOptions)}
             aria-label="Filter by status"
           />
 
           <Select
             variant="filled"
             value={project}
-            onChange={(value) => setParam('project', value)}
-            options={withAll('All Projects', toOptions(projects))}
+            onChange={(value) => setParam("project", value)}
+            options={withAll("All Projects", toOptions(projects))}
             aria-label="Filter by project"
           />
         </div>
@@ -73,7 +75,7 @@ function MyTasks() {
         <TaskList tasks={visible} />
       </SectionCard>
     </>
-  )
+  );
 }
 
-export default MyTasks
+export default MyTasks;

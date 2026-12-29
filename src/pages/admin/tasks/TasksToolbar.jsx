@@ -1,13 +1,29 @@
-﻿import { Input, Select } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
-import { useWorkspace } from '../../../features/workspace/useWorkspace.js'
-import { taskStatusOptions, toOptions, withAll } from '../../../utils/options.js'
+﻿import { Input, Select } from "antd";
+import { SearchOutlined } from "@ant-design/icons";
+import { useWorkspace } from "../../../features/workspace/useWorkspace.js";
+import {
+  taskStatusOptions,
+  toOptions,
+  withAll,
+} from "../../../utils/options.js";
 
-function TasksToolbar({ query, onQuery, status, onStatus, project, onProject, assignee, onAssignee }) {
-  const { projects, users } = useWorkspace()
-  const statusOptions = withAll('All Statuses', taskStatusOptions)
-  const projectOptions = withAll('All Projects', toOptions(projects))
-  const assigneeOptions = withAll('All Assignees', toOptions(users.filter((user) => user.role === 'User')))
+function TasksToolbar({
+  query,
+  onQuery,
+  status,
+  onStatus,
+  project,
+  onProject,
+  assignee,
+  onAssignee,
+}) {
+  const { projects, users } = useWorkspace();
+  const statusOptions = withAll("All Statuses", taskStatusOptions);
+  const projectOptions = withAll("All Projects", toOptions(projects));
+  const assigneeOptions = withAll(
+    "All Assignees",
+    toOptions(users.filter((user) => user.role === "User")),
+  );
 
   return (
     <div className="flex flex-col gap-3 border-b border-line p-4 xl:flex-row xl:items-center">
@@ -56,7 +72,7 @@ function TasksToolbar({ query, onQuery, status, onStatus, project, onProject, as
         />
       </div>
     </div>
-  )
+  );
 }
 
-export default TasksToolbar
+export default TasksToolbar;

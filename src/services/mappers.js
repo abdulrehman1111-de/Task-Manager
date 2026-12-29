@@ -1,88 +1,92 @@
-﻿import { colorFor, initialsOf } from '../utils/format.js'
+import { colorFor, initialsOf } from "../utils/format.js";
 
-const getId = (value) => {
-  if (value == null) return null
+// MongoDB IDs can arrive as strings, ObjectIds or populated documents.
+function getId(value) {
+  if (value == null) return null;
+  if (typeof value !== "object") return String(value);
 
-  if (typeof value === 'object') {
-    if (typeof value.toHexString === 'function') {
-      return value.toHexString()
-    }
-
-    if (value._id != null) {
-      return getId(value._id)
-    }
-
-    if (typeof value.id === 'string') {
-      return value.id
-    }
-
-    return null
+  if (typeof value.toHexString === "function") {
+    return value.toHexString();
   }
 
-  return String(value)
+  return getId(value._id ?? value.id);
 }
 
-export const toPerson = (raw, users = []) => {
-  const id = getId(raw)
-  if (!id) return null
+export function toPerson(raw, users = []) {
+  const id = getId(raw);
+  if (!id) return null;
 
-  const knownUser = users.find((user) => user.id === id)
-  const name = raw?.name ?? knownUser?.name ?? 'Team member'
+  const knownUser = users.find((user) => user.id === id);
+  const name = raw?.name ?? knownUser?.name ?? "Team member";
 
   return {
     id,
     name,
     initials: initialsOf(name),
     color: colorFor(id),
-  }
+  };
 }
 
-export const toUser = (raw) => ({
-  ...toPerson(raw),
-  email: raw.email,
-  role: raw.role,
-  createdAt: raw.createdAt,
-})
+export function toUser(raw) {
+  return {
+    ...toPerson(raw),
+    email: raw.email,
+    role: raw.role,
+    createdAt: raw.createdAt,
+  };
+}
 
-export const toProject = (raw, users = []) => ({
-  id: getId(raw._id),
-  name: raw.title,
-  description: raw.description ?? '',
-  color: colorFor(getId(raw._id)),
-  team: (raw.assignedUsers ?? [])
-    .map((person) => toPerson(person, users))
-    .filter(Boolean),
-})
+export function toProject(raw, users = []) {
+  const id = getId(raw._id);
 
-export const toTask = (raw, users = []) => ({
-  id: getId(raw._id),
-  title: raw.title,
-  description: raw.description ?? '',
-  projectId: getId(raw.project),
-  assignedUser: toPerson(raw.assignedUser, users),
-  status: raw.status ?? 'Pending',
-  parentTask: getId(raw.parentTask),
-  updatedAt: raw.updatedAt,
-})
+  return {
+    id,
+    name: raw.title,
+    description: raw.description ?? "",
+    color: colorFor(id),
+    team: (raw.assignedUsers ?? [])
+      .map((person) => toPerson(person, users))
+      .filter(Boolean),
+  };
+}
 
-export const toComment = (raw, users = []) => ({
-  id: getId(raw._id),
-  parentId: getId(raw.parentComment),
-  author: toPerson(raw.author, users),
-  text: raw.content,
-  createdAt: raw.createdAt,
-  deleted: Boolean(raw.deletedAt),
-})
+export function toTask(raw, users = []) {
+  return {
+    id: getId(raw._id),
+    title: raw.title,
+    description: raw.description ?? "",
+    projectId: getId(raw.project),
+    assignedUser: toPerson(raw.assignedUser, users),
+    status: raw.status ?? "Pending",
+    parentTask: getId(raw.parentTask),
+    updatedAt: raw.updatedAt,
+  };
+}
 
-export const fromProjectForm = (values) => ({
-  title: values.name,
-  description: values.description ?? '',
-  assignedUsers: values.members ?? [],
-})
+export function toComment(raw, users = []) {
+  return {
+    id: getId(raw._id),
+    parentId: getId(raw.parentComment),
+    author: toPerson(raw.author, users),
+    text: raw.content,
+    createdAt: raw.createdAt,
+  };
+}
 
-export const fromTaskForm = (values) => ({
-  title: values.title,
-  description: values.description ?? '',
-  status: values.status ?? 'Pending',
-  assignedUser: values.assignedUser ?? null,
-})
+// Convert form field names into the names expected by the backend.
+export function fromProjectForm(values) {
+  return {
+    title: values.name,
+    description: values.description ?? "",
+    assignedUsers: values.members ?? [],
+  };
+}
+
+export function fromTaskForm(values) {
+  return {
+    title: values.title,
+    description: values.description ?? "",
+    status: values.status ?? "Pending",
+    assignedUser: values.assignedUser ?? null,
+  };
+}

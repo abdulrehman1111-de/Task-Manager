@@ -1,43 +1,45 @@
-﻿import { Form, Input, Select } from 'antd'
-import FormModal from '../../../components/common/FormModal.jsx'
-import { useWorkspace } from '../../../features/workspace/useWorkspace.js'
-import { taskStatusOptions, toOptions } from '../../../utils/options.js'
+import { Form, Input, Select } from "antd";
+import FormModal from "../../../components/common/FormModal.jsx";
+import { useWorkspace } from "../../../features/workspace/useWorkspace.js";
+import { taskStatusOptions, toOptions } from "../../../utils/options.js";
 
-function TaskFormModal({ mode = 'add', open, task, onClose, onSubmit }) {
-  const { projects, tasks } = useWorkspace()
-  const [form] = Form.useForm()
-  const isEdit = mode === 'edit'
-  const projectId = Form.useWatch('project', form)
+function TaskFormModal({ mode = "add", open, task, onClose, onSubmit }) {
+  const { projects, tasks } = useWorkspace();
+  const [form] = Form.useForm();
+  const isEdit = mode === "edit";
+  const projectId = Form.useWatch("project", form);
 
-  const team = projects.find((project) => project.id === projectId)?.team ?? []
+  const team = projects.find((project) => project.id === projectId)?.team ?? [];
   const parentOptions = tasks
     .filter((item) => !item.parentTask && item.projectId === projectId)
-    .map((item) => ({ value: item.id, label: item.title }))
+    .map((item) => ({ value: item.id, label: item.title }));
 
-  const initialValues = isEdit && task
-    ? {
-        title: task.title,
-        description: task.description,
-        project: task.projectId,
-        assignedUser: task.assignedUser?.id,
-        status: task.status,
-        parentTask: task.parentTask ?? undefined,
-      }
-    : { status: 'Pending' }
+  const initialValues =
+    isEdit && task
+      ? {
+          title: task.title,
+          description: task.description,
+          project: task.projectId,
+          assignedUser: task.assignedUser?.id,
+          status: task.status,
+          parentTask: task.parentTask ?? undefined,
+        }
+      : { status: "Pending" };
 
+  // Changing the project clears selections that belong to the previous project.
   const onValuesChange = (changed) => {
-    if ('project' in changed) {
-      form.setFieldsValue({ assignedUser: undefined, parentTask: undefined })
+    if ("project" in changed) {
+      form.setFieldsValue({ assignedUser: undefined, parentTask: undefined });
     }
-  }
+  };
 
   return (
     <FormModal
       form={form}
       open={open}
-      title={isEdit ? 'Edit task' : 'Add task'}
+      title={isEdit ? "Edit task" : "Add task"}
       intro="Create a task in a project, assign it to a member and choose its status."
-      okText={isEdit ? 'Save Changes' : 'Create Task'}
+      okText={isEdit ? "Save Changes" : "Create Task"}
       initialValues={initialValues}
       onValuesChange={onValuesChange}
       onClose={onClose}
@@ -46,17 +48,25 @@ function TaskFormModal({ mode = 'add', open, task, onClose, onSubmit }) {
       <Form.Item
         label="Title"
         name="title"
-        rules={[{ required: true, whitespace: true, message: 'Enter a title' }]}
+        rules={[{ required: true, whitespace: true, message: "Enter a title" }]}
       >
         <Input maxLength={200} placeholder="e.g. Create login page" />
       </Form.Item>
 
       <Form.Item label="Description" name="description">
-        <Input.TextArea rows={3} maxLength={5000} placeholder="What needs to be done?" />
+        <Input.TextArea
+          rows={3}
+          maxLength={5000}
+          placeholder="What needs to be done?"
+        />
       </Form.Item>
 
       <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
-        <Form.Item label="Project" name="project" rules={[{ required: true, message: 'Select a project' }]}>
+        <Form.Item
+          label="Project"
+          name="project"
+          rules={[{ required: true, message: "Select a project" }]}
+        >
           <Select
             showSearch
             optionFilterProp="label"
@@ -69,7 +79,11 @@ function TaskFormModal({ mode = 'add', open, task, onClose, onSubmit }) {
         <Form.Item
           label="Assigned user"
           name="assignedUser"
-          extra={projectId && !team.length ? 'This project has no members yet.' : undefined}
+          extra={
+            projectId && !team.length
+              ? "This project has no members yet."
+              : undefined
+          }
         >
           <Select
             allowClear
@@ -102,7 +116,7 @@ function TaskFormModal({ mode = 'add', open, task, onClose, onSubmit }) {
         </Form.Item>
       )}
     </FormModal>
-  )
+  );
 }
 
-export default TaskFormModal
+export default TaskFormModal;

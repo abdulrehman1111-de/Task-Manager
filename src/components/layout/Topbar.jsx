@@ -1,17 +1,19 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Input } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Input } from "antd";
+import { SearchOutlined } from "@ant-design/icons";
 
-// Searches tasks: Enter opens the task list with the query applied.
+// Pressing Enter opens the task list with the search text applied.
 function Topbar({ variant }) {
-  const [query, setQuery] = useState('')
-  const navigate = useNavigate()
+  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
 
-  const search = () => {
-    const q = query.trim()
-    navigate(`/${variant}/tasks${q ? `?q=${encodeURIComponent(q)}` : ''}`)
-    setQuery('')
+  function searchTasks() {
+    const searchText = query.trim();
+    const path = `/${variant}/tasks`;
+
+    navigate(searchText ? `${path}?q=${encodeURIComponent(searchText)}` : path);
+    setQuery("");
   }
 
   return (
@@ -20,15 +22,15 @@ function Topbar({ variant }) {
         <Input
           variant="filled"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onPressEnter={search}
+          onChange={(event) => setQuery(event.target.value)}
+          onPressEnter={searchTasks}
           prefix={<SearchOutlined className="text-ink-3" />}
           placeholder="Search tasks and press Enter…"
           aria-label="Search all tasks"
         />
       </div>
     </header>
-  )
+  );
 }
 
-export default Topbar
+export default Topbar;

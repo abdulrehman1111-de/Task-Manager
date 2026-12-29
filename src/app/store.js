@@ -1,14 +1,25 @@
-import { combineReducers, configureStore } from '@reduxjs/toolkit'
-import authReducer, { logout } from '../features/auth/authSlice.js'
-import workspaceReducer from '../features/workspace/workspaceSlice.js'
-import { setUnauthorizedHandler } from '../services/api.js'
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
+import authReducer, { logout } from "../features/auth/authSlice.js";
+import workspaceReducer from "../features/workspace/workspaceSlice.js";
+import { setUnauthorizedHandler } from "../services/api.js";
 
-const appReducer = combineReducers({ auth: authReducer, workspace: workspaceReducer })
+const appReducer = combineReducers({
+  auth: authReducer,
+  workspace: workspaceReducer,
+});
 
-// Signing out discards every cached record, so the next account starts empty.
-const rootReducer = (state, action) =>
-  appReducer(action.type === 'auth/signedOut' ? { auth: state.auth } : state, action)
+// Clear cached workspace data whenever the user signs out.
+function rootReducer(state, action) {
+  if (action.type === "auth/signedOut" && state) {
+    state = { auth: state.auth };
+  }
 
-export const store = configureStore({ reducer: rootReducer })
+  return appReducer(state, action);
+}
 
-setUnauthorizedHandler(() => store.dispatch(logout('Your session has expired. Please sign in again.')))
+export const store = configureStore({ reducer: rootReducer });
+
+// Keep API errors from importing the store directly (that would create a circular import).
+setUnauthorizedHandler(() => {
+  store.dispatch(logout("Your session has expired. Please sign in again."));
+});

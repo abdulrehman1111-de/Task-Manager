@@ -1,14 +1,25 @@
-import { useState } from 'react'
-import { Modal } from 'antd'
-import { ExclamationCircleFilled } from '@ant-design/icons'
+import { useState } from "react";
+import { Modal } from "antd";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 
-function ConfirmDeleteModal({ open, title, okText, onClose, onConfirm, children }) {
-  const [busy, setBusy] = useState(false)
+function ConfirmDeleteModal({
+  open,
+  title,
+  okText,
+  onClose,
+  onConfirm,
+  children,
+}) {
+  const [busy, setBusy] = useState(false);
 
-  const confirm = async () => {
-    setBusy(true)
-    await onConfirm()
-    setBusy(false)
+  async function confirm() {
+    setBusy(true);
+
+    try {
+      await onConfirm();
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -29,7 +40,7 @@ function ConfirmDeleteModal({ open, title, okText, onClose, onConfirm, children 
     >
       {children}
     </Modal>
-  )
+  );
 }
 
-export default ConfirmDeleteModal
+export default ConfirmDeleteModal;

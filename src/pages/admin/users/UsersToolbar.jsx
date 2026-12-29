@@ -1,11 +1,11 @@
-import { Input, Select } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
+import { Input, Select } from "antd";
+import { SearchOutlined } from "@ant-design/icons";
 
 const roleOptions = [
-  { value: 'all', label: 'All Roles' },
-  { value: 'Admin', label: 'Admin' },
-  { value: 'User', label: 'User' },
-]
+  { value: "all", label: "All Roles" },
+  { value: "Admin", label: "Admin" },
+  { value: "User", label: "User" },
+];
 
 function UsersToolbar({ query, onQuery, role, onRole }) {
   return (
@@ -22,10 +22,17 @@ function UsersToolbar({ query, onQuery, role, onRole }) {
         />
       </div>
       <div className="sm:w-40">
-        <Select variant="filled" className="w-full" value={role} onChange={onRole} options={roleOptions} aria-label="Filter by role" />
+        <Select
+          variant="filled"
+          className="w-full"
+          value={role}
+          onChange={onRole}
+          options={roleOptions}
+          aria-label="Filter by role"
+        />
       </div>
     </div>
-  )
+  );
 }
 
-export default UsersToolbar
+export default UsersToolbar;

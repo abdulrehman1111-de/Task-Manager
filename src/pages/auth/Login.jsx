@@ -1,15 +1,19 @@
-import { Alert, Button, Form, Input } from 'antd'
-import { LockOutlined, MailOutlined, ThunderboltFilled } from '@ant-design/icons'
-import { Navigate } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux'
-import { login } from '../../features/auth/authSlice.js'
-import { ROLE_HOME } from '../../features/auth/roles.js'
+import { Alert, Button, Form, Input } from "antd";
+import {
+  LockOutlined,
+  MailOutlined,
+  ThunderboltFilled,
+} from "@ant-design/icons";
+import { Navigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { login } from "../../features/auth/authSlice.js";
+import { ROLE_HOME } from "../../features/auth/roles.js";
 
 function Login() {
-  const dispatch = useDispatch()
-  const { user, loading, error } = useSelector((state) => state.auth)
+  const dispatch = useDispatch();
+  const { user, loading, error } = useSelector((state) => state.auth);
 
-  if (user) return <Navigate to={ROLE_HOME[user.role]} replace />
+  if (user) return <Navigate to={ROLE_HOME[user.role]} replace />;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas p-4">
@@ -24,15 +28,38 @@ function Login() {
           </div>
         </div>
 
-        {error && <Alert type="error" showIcon title={error} className="mb-4" />}
+        {error && (
+          <Alert type="error" showIcon title={error} className="mb-4" />
+        )}
 
-        <Form layout="vertical" requiredMark={false} disabled={loading} onFinish={(values) => dispatch(login(values))}>
-          <Form.Item name="email" label="Email" rules={[{ required: true, message: 'Enter your email' }]}>
+        <Form
+          layout="vertical"
+          requiredMark={false}
+          disabled={loading}
+          onFinish={(values) => dispatch(login(values))}
+        >
+          <Form.Item
+            name="email"
+            label="Email"
+            rules={[{ required: true, message: "Enter your email" }]}
+          >
             {/* No normalising: the backend compares email exactly. */}
-            <Input prefix={<MailOutlined />} type="email" autoComplete="username" autoFocus />
+            <Input
+              prefix={<MailOutlined />}
+              type="email"
+              autoComplete="username"
+              autoFocus
+            />
           </Form.Item>
-          <Form.Item name="password" label="Password" rules={[{ required: true, message: 'Enter your password' }]}>
-            <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
+          <Form.Item
+            name="password"
+            label="Password"
+            rules={[{ required: true, message: "Enter your password" }]}
+          >
+            <Input.Password
+              prefix={<LockOutlined />}
+              autoComplete="current-password"
+            />
           </Form.Item>
           <Button type="primary" htmlType="submit" block loading={loading}>
             Sign in
@@ -40,7 +67,7 @@ function Login() {
         </Form>
       </div>
     </main>
-  )
+  );
 }
 
-export default Login
+export default Login;
