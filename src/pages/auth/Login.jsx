@@ -23,7 +23,7 @@ function Login() {
             <ThunderboltFilled />
           </div>
           <div>
-            <h1 className="m-0 text-lg font-semibold text-ink">Task Manager</h1>
+            <h1 className="m-0 text-lg font-semibold text-ink">Taskora</h1>
             <p className="m-0 text-xs text-ink-3">Sign in to your account</p>
           </div>
         </div>

@@ -39,7 +39,7 @@ function Sidebar({ config, collapsed, onToggle, onLogout }) {
         {!collapsed && (
           <div className="min-w-0 leading-tight">
             <div className="truncate text-sm font-semibold text-ink">
-              Task Manager
+              Taskora
             </div>
 
             <div className="truncate text-[11px] text-ink-3">
